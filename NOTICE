@@ -1,0 +1,40 @@
+Brawl Replay Analytics
+Copyright (C) 2026 Brawl Replay Analytics contributors
+License: GNU General Public License version 3 only (GPL-3.0-only).
+
+Browser parser/controller/statistics adaptation and new UI, workers, exports and
+tests created December 14, 2026. This is an independent application, not an
+official Brawl Online, Nintendo, Project+ or Project Slippi product.
+
+Adapted with reference to Brawl Online, commit
+580a5e2494506cda3887b03735cd043a7a032003:
+https://github.com/sarahkittyy/brawlonline.net
+
+Brawl Online Launcher
+Copyright (C) 2026 Brawl Online contributors
+The launcher is a fork of Slippi Launcher by Project Slippi, Copyright (C)
+Jas Laferriere and the Project Slippi contributors, under GPL version 3.
+Referenced/adapted functionality: replay_format.ts, highlights/replay_frames.ts,
+stats/brawl_stats.ts and game character/stage metadata conventions.
+The browser adaptation removes Node/filesystem dependencies and adds bounded
+native decompression, recognized-bit filtering, finalized/game-set cropping,
+multiplayer input accumulation, rolling windows, exports and error handling.
+
+The Brawl Online core replay implementation is:
+Copyright 2026 Dolphin Emulator Project, GPL-2.0-or-later.
+Referenced ReplayFile/ReplayRecorder and gfPadStatus field/mapping semantics.
+This combined derived application selects compatible GPL version 3 terms.
+
+Slippi JS 6.7.0, Project Slippi contributors:
+https://github.com/project-slippi/slippi-js
+Licensed under LGPL version 3 (docs/SLIPPI-LICENSE).
+Its InputComputer methodology informed event detection; the actual pinned
+package is a development/test dependency, not bundled runtime code.
+Analog trigger events are intentionally excluded in this application.
+
+Super Smash Bros. Brawl is Nintendo's. Project+ is made by the Project+
+Development Team. Slippi and its marks belong to Project Slippi.
+No game data, character artwork or upstream branding assets are included.
+
+There is no warranty; see LICENSE. If you distribute builds, preserve these
+notices and provide the corresponding source and modifications under GPL-3.0.
