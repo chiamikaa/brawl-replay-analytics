@@ -1,6 +1,8 @@
 # Validation and compatibility
 
-Date: December 14, 2026 (America/New_York). This is a **local validation build**. Real-replay acceptance remains open.
+Date: December 14, 2026 (America/New_York). The first public release retains the validation limits below. Real-replay acceptance remains open.
+
+The v1.0.0 interface removes promotional hero/feature copy. The compact upload page, four-player analytics example, export controls and mobile layout were rechecked in Chrome, with no console errors or horizontal overflow. The calculation engine is unchanged.
 
 ## Synthetic unit and parser tests
 

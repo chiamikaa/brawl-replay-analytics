@@ -1,18 +1,29 @@
-# Static deployment
+# GitHub Pages deployment
 
-This is a static application with no server-side processing. Vite `base: './'` makes emitted JS, CSS, worker and synthetic example URLs relative, including under a GitHub Pages repository subpath. `dist/` is the production output; it must be served via HTTP(S).
+Site: https://chiamikaa.github.io/brawl-replay-analytics/
+Source: https://github.com/chiamikaa/brawl-replay-analytics
 
-## GitHub Pages, when publishing is approved
+## Automated builds
 
-1. Create a GitHub repository and push this source **only after user approval**.
-2. Run `npm install` and `npm run build` (or `pnpm install --frozen-lockfile` and `pnpm build`).
-3. Host the contents of `dist/` using GitHub Pages (Actions deployment or a separate publishing branch). Include the corresponding source and notices required by GPL. A manual upload to any equivalent free static host also works.
-4. Verify the site at `https://<account>.github.io/<repository>/`, including worker loading and the synthetic example, then try real replay imports and downloads.
+`.github/workflows/pages.yml` runs on pushes to `main` and manual dispatch. It installs locked dependencies with pnpm 11.25.0 on Node 24, runs the tests, builds the static application, uploads `dist/`, then deploys through the `github-pages` environment. Official actions are pinned to immutable revisions. Build has read-only repository access; deployment has `pages: write` and `id-token: write`.
 
-An Actions workflow may install Node 24 and pnpm, run the tests/build, upload `dist` with `actions/upload-pages-artifact`, and deploy with `actions/deploy-pages`, using `contents: read`, `pages: write`, `id-token: write` and the `github-pages` environment. Pin trusted action revisions when creating that workflow. No workflow that publishes automatically is enabled in this local project.
+Repository Settings → Pages must use **GitHub Actions** as its publishing source. This follows GitHub's custom Pages deployment model:
+https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages
 
-No rewrite rules, API endpoints, secrets, paid services, database, storage bucket, remote replay processing or cross-origin resource dependencies are needed. Fonts are system-local; no character-art requests occur. The only runtime fetch is the optional bundled synthetic replay, from the same static site. Real replay bytes stay in browser memory.
+Vite uses `base: './'` so scripts, styles, worker and optional example resolve under the repository subpath. There are no API endpoints, secrets, accounts, database or remote replay processing. Real replay bytes stay in browser memory. The only runtime fetch is the bundled synthetic example from the same site.
 
-To preserve GPL notices in distribution, the build script copies LICENSE, NOTICE, and Slippi's notice into `dist/`, and includes an archive of the corresponding authored source in `dist/source.zip`. The source archive excludes dependencies, local test artifacts and Git metadata; the package manifest and lockfile describe reproducible dependencies.
+## Release artifacts
 
-Preview the build locally using `npm run preview`, or a loopback static HTTP server. This task does not publish or create a remote repository.
+`npm run build` / `pnpm build` creates `dist/`, including LICENSE, NOTICE, SLIPPI-LICENSE and corresponding authored source as `source.zip`. Source packaging includes the workflow and build configuration but excludes dependencies, Git metadata and local test artifacts.
+
+Publish a release after the workflow succeeds. The static ZIP contains `dist/`; extract it and serve via any HTTP(S) static server.
+
+## Local preview
+
+```sh
+npm install
+npm run build
+npm run preview
+```
+
+On Windows, `Start-App.cmd` serves the supplied build at `http://127.0.0.1:4173/` using Python. Module workers require HTTP; do not open index.html using file://.

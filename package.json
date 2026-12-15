@@ -1,1 +1,21 @@
-{"name":"brawl-replay-analytics","version":"0.1.0","private":true,"type":"module","license":"GPL-3.0-only","scripts":{"dev":"vite --host 127.0.0.1","build":"node scripts/build.mjs","test":"node --experimental-strip-types --test tests/*.test.ts","benchmark":"node --expose-gc --experimental-strip-types scripts/benchmark.ts","fixtures":"node --experimental-strip-types scripts/make-fixtures.ts","preview":"vite preview --host 127.0.0.1"},"devDependencies":{"@slippi/slippi-js":"6.7.0","typescript":"~5.9.3","vite":"^7.2.2","@types/node":"^24.10.0"}}
+{
+  "name": "brawl-replay-analytics",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "GPL-3.0-only",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "node scripts/build.mjs",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "benchmark": "node --expose-gc --experimental-strip-types scripts/benchmark.ts",
+    "fixtures": "node --experimental-strip-types scripts/make-fixtures.ts",
+    "preview": "vite preview --host 127.0.0.1"
+  },
+  "devDependencies": {
+    "@slippi/slippi-js": "6.7.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.2.2",
+    "@types/node": "^24.10.0"
+  }
+}

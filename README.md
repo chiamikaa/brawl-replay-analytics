@@ -2,7 +2,7 @@
 
 A standalone, browser-only `.brep` controller-input analyzer. Drop a replay to calculate per-player APM, digital APM, category counts, complete-window peak APM, and a rolling timeline. Export CSV/JSON or copy a readable summary. No emulator, game, accounts, backend, database, replay uploads, or paid services.
 
-**Release status: local validation build, not a real-replay-verified release.** The core and browser example are tested with synthetic data. Real Brawl, Project+, Dolphin, Emissary, doubles, timeout, and older-recording compatibility remains unverified until actual replay samples are provided. Only GameCube-compatible `gfPadStatus` records (type 0) are currently accepted; other families fail explicitly. Digital L/R mappings, including the upstream mapped light-press bits, are honored.
+**v1.0.0.** The core and browser example are tested with synthetic data. Real Brawl, Project+, Dolphin, Emissary, doubles, timeout, and older-recording compatibility remains unverified until actual replay samples are provided. Only GameCube-compatible `gfPadStatus` records (type 0) are currently accepted; other families fail explicitly. Digital L/R mappings, including the upstream mapped light-press bits, are honored. See [release notes](docs/RELEASE-v1.0.0.md).
 
 ## Start locally
 
@@ -13,7 +13,7 @@ npm install
 npm run dev
 ```
 
-Open the Local URL printed by Vite. Select a `.brep` file or drop it on the upload area. Processing starts immediately. The clearly labeled **synthetic example** exercises the same binary parser and worker without needing a replay. It is generated test data, not a recorded match.
+Open the Local URL printed by Vite. Select a `.brep` file or drop it on the upload area. Processing starts immediately. **Load example** opens a clearly named synthetic replay through the same binary parser and worker. It is generated test data, not a recorded match.
 
 On this Windows machine, the supplied production build can also be started by double-clicking `Start-App.cmd` (requires the installed Python). Keep its server window open and visit `http://127.0.0.1:4173`. This avoids reinstalling Node dependencies just to use the build.
 
@@ -66,4 +66,6 @@ Modern browsers need module workers and `DecompressionStream('deflate')`. Chrome
 - [Core integration guide](docs/INTEGRATION.md)
 - [License and attribution](NOTICE), [GPL-3.0 license](LICENSE)
 
-No remote Git repository, deployment, pull request, or developer contact is created by this project. Deployment is a separate, user-approved step.
+Source: https://github.com/chiamikaa/brawl-replay-analytics
+
+GitHub Pages: https://chiamikaa.github.io/brawl-replay-analytics/

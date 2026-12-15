@@ -1,7 +1,7 @@
 // Portable, dependency-free ZIP (stored entries) for corresponding source.
 import fs from 'node:fs/promises';
 import path from 'node:path';
-const names=['src','tests','scripts','docs','LICENSE','NOTICE','README.md','package.json','pnpm-lock.yaml','pnpm-workspace.yaml','tsconfig.json','vite.config.ts','index.html','.gitignore','.npmrc','example-synthetic.brep','Start-App.cmd'];
+const names=['src','tests','scripts','docs','.github','.gitattributes','LICENSE','NOTICE','README.md','package.json','pnpm-lock.yaml','pnpm-workspace.yaml','tsconfig.json','vite.config.ts','index.html','.gitignore','.npmrc','example-synthetic.brep','Start-App.cmd'];
 const entries=[];
 async function collect(name){const stat=await fs.stat(name);if(stat.isDirectory()){for(const child of (await fs.readdir(name)).sort())await collect(path.join(name,child));}else entries.push({name:name.replaceAll('\\','/'),bytes:await fs.readFile(name)});}
 for(const name of names)await collect(name);
