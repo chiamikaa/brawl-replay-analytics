@@ -4,6 +4,7 @@ import type { UsageEvent } from './usage.ts';
 const OPT_OUT_KEY = 'brawl-replay-analytics.analytics-disabled';
 let tracker: ReturnType<typeof createUsageTracker> | null = null;
 let optedOut = false;
+const pendingPixels = new Set<HTMLImageElement>();
 export function initializeAnalytics(endpoint: string, production: boolean) {
     try {
         optedOut = localStorage.getItem(OPT_OUT_KEY) === '1';
@@ -15,7 +16,12 @@ export function initializeAnalytics(endpoint: string, production: boolean) {
         }).globalPrivacyControl, optOut: optedOut }, url => {
         // Fetch the documented counting pixel directly. No third-party script can
         // inspect this application's DOM, replay files, player names or exports.
-        void fetch(url, { method: 'GET', mode: 'no-cors', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', keepalive: true }).catch(() => { });
+        const pixel = new Image();
+        pixel.crossOrigin = 'anonymous'; // Cross-origin CORS image requests omit credentials.
+        pixel.referrerPolicy = 'no-referrer';
+        pixel.onload = pixel.onerror = () => { pendingPixels.delete(pixel); };
+        pendingPixels.add(pixel);
+        pixel.src = url;
     });
     tracker.pageView();
 }

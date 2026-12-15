@@ -32,13 +32,13 @@ GoatCounter presents page views and visitor estimates along with event totals. T
 
 `src/usage.ts` accepts only a closed set of constant event names. No replay buffers, player identities, filenames, calculated APM, match statistics, incoming URL parameters, URL hashes or referrers are sent. The path and page title are constants.
 
-`src/analytics.ts` uses the documented `/count` GET counting-pixel endpoint via credential-free fetch. It loads **no remote JavaScript**, uses `referrerPolicy: 'no-referrer'` and does not attach cookies. The service necessarily receives normal request information such as the visitor IP address and browser headers, which it uses to estimate visits; see its privacy documentation. This is not a promise that no network metadata exists.
+`src/analytics.ts` uses the documented `/count` GET image-pixel endpoint with `crossOrigin: 'anonymous'` to omit cross-origin credentials. It loads **no remote JavaScript**, uses `referrerPolicy: 'no-referrer'` and does not attach cookies. The service necessarily receives normal request information such as the visitor IP address and browser headers, which it uses to estimate visits; see its privacy documentation. This is not a promise that no network metadata exists.
 
 Do Not Track, Global Privacy Control, `?analytics=off`, and the app's Privacy opt-out suppress tracking. The opt-out stores a single preference flag in first-party local storage; it does not create a visitor identifier. Analytics transport failures are ignored and cannot prevent replay analysis. There is no retry loop that could multiply counts.
 
 ## Verification
 
-Eight analytics tests cover endpoint restrictions, production-only scope, privacy preferences, one page-view per initialization, fixed payloads that exclude sensitive data, the event allowlist, live opt-out and safe handling of a blocked transport. The original 83 analysis/batch tests also pass.
+Nine analytics tests cover endpoint restrictions, production-only scope, privacy preferences, one page-view per initialization, fixed payloads that exclude sensitive data, the event allowlist, live opt-out, credential-free image delivery and safe handling of a blocked transport. The original 83 analysis/batch tests also pass.
 
 An actual successful delivery and dashboard count must be verified after the publisher account exists and the production endpoint has been configured. Tests using a mock transport are not live visitor measurements.
 

@@ -8,7 +8,7 @@ The v1.0.0 interface removes promotional hero/feature copy. The compact upload p
 
 ### Optional visitor analytics
 
-91 tests now pass: the original 83 plus eight tests for visitor-counter data boundaries and failure handling. The analytics tests use a mock transport, and do not establish that a live GoatCounter account is configured. Live collection must be checked after the publisher owns a dashboard and supplies its counting endpoint.
+92 tests now pass: the original 83 plus nine tests for visitor-counter data boundaries, browser pixel delivery and failure handling. The analytics tests use mocks, and do not establish that a live GoatCounter account is configured. Live collection must also be checked after deployment.
 
 ### Batch reports (v1.1.0)
 
