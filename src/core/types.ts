@@ -18,6 +18,9 @@ export interface InputDelta {
     buttons: string[];
 }
 export interface PlayerMeta {
+    uid?: string;
+    connectCode?: string;
+    identityName?: string;
     port: number;
     name: string;
     character: string;

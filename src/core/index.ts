@@ -5,3 +5,5 @@ export * from './controller.ts';
 export * from './events.ts';
 export * from './statistics.ts';
 export * from './export.ts';
+export * from './batch.ts';
+export * from './batch-export.ts';

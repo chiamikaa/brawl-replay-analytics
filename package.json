@@ -1,6 +1,6 @@
 {
   "name": "brawl-replay-analytics",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "license": "GPL-3.0-only",
@@ -10,7 +10,8 @@
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "benchmark": "node --expose-gc --experimental-strip-types scripts/benchmark.ts",
     "fixtures": "node --experimental-strip-types scripts/make-fixtures.ts",
-    "preview": "vite preview --host 127.0.0.1"
+    "preview": "vite preview --host 127.0.0.1",
+    "batch-fixtures": "node --experimental-strip-types scripts/make-batch-fixtures.ts"
   },
   "devDependencies": {
     "@slippi/slippi-js": "6.7.0",

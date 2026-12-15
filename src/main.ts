@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import './style.css';
+import { initializeBatch } from './batch-ui.ts';
 import { readableSummary, summaryCSV, summaryJSON, timelineCSV } from './core/export.ts';
 import { rollingSeries } from './core/statistics.ts';
 import { LIMITS } from './core/parser.ts';
@@ -7,9 +8,9 @@ import type { Analysis } from './core/types.ts';
 const app = document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML = `<header><a class="brand" href="./" aria-label="Brawl Replay Analytics home"><span>Brawl Replay Analytics</span></a><button id="methodButton" class="quiet">Methodology</button></header>
 <main><section class="intro"><h1>Replay analysis</h1><p>Brawl Online · Brawl / Project+</p></section>
-<section class="upload-panel" aria-label="Choose replay"><div id="dropzone" class="dropzone"><div class="dropzone-copy"><h2>Drop a .brep replay</h2><p class="fine">64 MiB maximum · Format 1.x</p></div><div class="file-actions"><label class="primary file-label" for="file">Choose file</label><input id="file" type="file" accept=".brep" class="visually-hidden"><button id="example" class="text-button example-button">Load example</button></div></div><p class="privacy">Processed locally. Replay files are never uploaded.</p><div id="status" role="status" aria-live="polite"></div><progress id="progress" max="1" value="0" hidden></progress></section>
-<section id="results" hidden aria-label="Replay analysis"></section>
-<footer><span>v1.0.0 · GPL-3.0</span><span class="footer-links"><a href="https://github.com/chiamikaa/brawl-replay-analytics" target="_blank" rel="noreferrer">Source</a><button id="creditsButton" class="text-button">About & compatibility</button></span></footer></main>
+<nav class="analysis-modes" aria-label="Analysis mode"><button id="mode-single" aria-pressed="true" aria-controls="single-view">Single replay</button><button id="mode-batch" aria-pressed="false" aria-controls="batch-view">Batch report</button></nav><div id="single-view"><section class="upload-panel" aria-label="Choose replay"><div id="dropzone" class="dropzone"><div class="dropzone-copy"><h2>Drop a .brep replay</h2><p class="fine">64 MiB maximum · Format 1.x</p></div><div class="file-actions"><label class="primary file-label" for="file">Choose file</label><input id="file" type="file" accept=".brep" class="visually-hidden"><button id="example" class="text-button example-button">Load example</button></div></div><p class="privacy">Processed locally. Replay files are never uploaded.</p><div id="status" role="status" aria-live="polite"></div><progress id="progress" max="1" value="0" hidden></progress></section>
+<section id="results" hidden aria-label="Replay analysis"></section></div><section id="batch-view" hidden aria-label="Batch analysis"></section>
+<footer><span>v1.1.0 · GPL-3.0</span><span class="footer-links"><a href="https://github.com/chiamikaa/brawl-replay-analytics" target="_blank" rel="noreferrer">Source</a><button id="creditsButton" class="text-button">About & compatibility</button></span></footer></main>
 <dialog id="method"><div class="dialog-top"><span class="eyebrow">APM METHOD / v1.0.0</span><button class="close quiet" aria-label="Close methodology">Close</button></div><h2>APM methodology</h2><p><strong>Slippi-derived APM, adapted for Brawl and Project+.</strong> This measures controller activity, including inputs during hitstun. Higher APM does not necessarily mean better play.</p><h3>Digital buttons</h3><p>Each newly pressed recognized digital button counts once. Holding and releasing do not count. Simultaneous presses count independently. L and R are digital inputs; analog trigger movement never adds an input. Start and reserved bits are excluded.</p><h3>Stick regions</h3><div class="region-grid" aria-label="Nine stick directional regions"><span>NW</span><span>N</span><span>NE</span><span>W</span><span>Neutral</span><span>E</span><span>SW</span><span>S</span><span>SE</span></div><p>Both sticks use axis thresholds of <strong>±0.2875</strong>, inclusive. Entering a different non-neutral region counts once. Moving within a region, holding a direction, and returning to neutral do not count. There is no smoothing, cooldown, or hysteresis.</p><h3>Timing</h3><p>Average APM = inputs × 3,600 ÷ playable frames, using the upstream 60 FPS convention. FRMS stores session frames after the countdown. We exclude AFTR, frames after game-set, and the unconfirmed tail after finalFrame. The first observed state is a baseline, as in the upstream statistics engine; reconnects also establish a baseline.</p><p>Rolling APM uses a trailing window. Only complete windows are shown; peak 30-second APM is unavailable for shorter intervals. Disconnected frames remain in match duration.</p><h3>Attribution & compatibility</h3><p>Adapted with attribution from <a href="https://github.com/sarahkittyy/brawlonline.net" target="_blank" rel="noreferrer">Brawl Online</a> (GPL) and compared with <a href="https://github.com/project-slippi/slippi-js/tree/v6.7.0" target="_blank" rel="noreferrer">Slippi JS 6.7.0</a> (LGPL). This application is GPL-3.0-only. No game artwork is distributed. Nintendo, Project+, and Slippi retain their respective marks.</p><p class="notice">Compatibility status: synthetic format-1.x tests only until real replays are supplied. GameCube-compatible controller records supported. Wii Remote and Classic Controller records are explicitly rejected pending validation. Unknown game/mod labels are permitted. Truncated files may yield a clearly marked complete-prefix analysis; CRC corruption is rejected.</p></dialog>`;
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const escape = (s: unknown) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
@@ -89,6 +90,10 @@ async function load(file: File) {
     }
 }
 fileInput.onchange = () => {
+    if ((fileInput.files?.length ?? 0) > 1) {
+        status('Use Batch report to analyze multiple replays.', true);
+        return;
+    }
     const file = fileInput.files?.[0];
     if (file)
         void load(file);
@@ -122,6 +127,10 @@ zone.addEventListener('drop', e => {
     e.preventDefault();
     dragDepth = 0;
     zone.classList.remove('dragging');
+    if ((e.dataTransfer?.files.length ?? 0) > 1) {
+        status('Use Batch report to analyze multiple replays.', true);
+        return;
+    }
     const file = e.dataTransfer?.files[0];
     if (file)
         void load(file);
@@ -195,3 +204,21 @@ function drawChart() {
         }
     };
 }
+const batchUI = initializeBatch(el('batch-view'));
+function setMode(batch: boolean) {
+    if (worker) {
+        generation++;
+        worker.terminate();
+        worker = null;
+        el('progress').hidden = true;
+        status('Analysis cancelled.');
+    }
+    if (!batch)
+        batchUI.cancel();
+    el('single-view').hidden = batch;
+    el('batch-view').hidden = !batch;
+    el('mode-single').setAttribute('aria-pressed', String(!batch));
+    el('mode-batch').setAttribute('aria-pressed', String(batch));
+}
+el('mode-single').onclick = () => setMode(false);
+el('mode-batch').onclick = () => setMode(true);

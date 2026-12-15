@@ -6,6 +6,14 @@ The v1.0.0 interface removes promotional hero/feature copy. The compact upload p
 
 ## Synthetic unit and parser tests
 
+### Batch reports (v1.1.0)
+
+The suite now has 83 passing tests: the original 55 plus 28 batch/identity/export tests. A browser worker processed 50 unique synthetic games (100 playable minutes, 7,500 inputs) and produced the expected weighted 75 APM; median per-game APM was 90. Other browser checks covered tied-player choice and switching, no recurring player, the 51-file rejection, duplicate/invalid/unmatched exclusions, cancellation, JSON/CSV downloads and clipboard success, mobile layout without page overflow, and returning to single replay analysis. These use synthetic input/change/drop events, not a native OS file chooser.
+
+The three-match Chia fixture produced 345 inputs over 270 seconds, for 76.66666666666667 APM, with one unrelated game, one duplicate and one invalid file separately accounted for. The downloaded JSON was inspected. Core and browser tests remain distinct from real-replay corpus validation.
+
+Final checks also exercised the actual compiled production batch worker: two unequal-length matches yielded the expected 75 APM with no console errors. A partial-file toggle changed the report from two full games / 75 APM to three intervals / 76.66666666666667 APM with an explicit partial warning. Downloaded CSV and JSON were read back and agreed on inputs, frames, rates, selected/matched counts and three file notes. CSV retained full precision. Temporary production test pages/data were removed by the final clean build.
+
 55 tests cover digital press/hold/release/repeat/simultaneous buttons; all nine stick regions; exact inclusive thresholds; the four-input example; independent sticks; analog-trigger exclusion; digital L/R with and without pressure; big-endian offsets; reserved bits; disconnection baselines; cross-chunk held state; nonconsecutive ports; three/four players; teams metadata; gameplay/finalized boundaries; AFTR exclusion; zero duration; null peaks; full rolling windows and per-frame peak detection; unknown metadata; older simulation metadata; invalid magic/major/chunk sizes/flags/CRC/JSON/trailer; critical chunks; frame gaps/overlaps; and bounded inflation.
 
 The synthetic encoder constructs actual version-1 chunk containers, compressed port-major XOR FRMS records, checksum sections and CRC/trailer fields. These are format fixtures, not recorded gameplay. They do not prove any recorder/game variant's compatibility.

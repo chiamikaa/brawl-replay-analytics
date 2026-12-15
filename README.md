@@ -2,7 +2,7 @@
 
 A standalone, browser-only `.brep` controller-input analyzer. Drop a replay to calculate per-player APM, digital APM, category counts, complete-window peak APM, and a rolling timeline. Export CSV/JSON or copy a readable summary. No emulator, game, accounts, backend, database, replay uploads, or paid services.
 
-**v1.0.0.** The core and browser example are tested with synthetic data. Real Brawl, Project+, Dolphin, Emissary, doubles, timeout, and older-recording compatibility remains unverified until actual replay samples are provided. Only GameCube-compatible `gfPadStatus` records (type 0) are currently accepted; other families fail explicitly. Digital L/R mappings, including the upstream mapped light-press bits, are honored. See [release notes](docs/RELEASE-v1.0.0.md).
+**v1.1.0.** Includes single-replay analysis and batch player reports for 2–50 files. The core and browser example are tested with synthetic data. Real Brawl, Project+, Dolphin, Emissary, doubles, timeout, and older-recording compatibility remains unverified until actual replay samples are provided. Only GameCube-compatible `gfPadStatus` records (type 0) are currently accepted; other families fail explicitly. Digital L/R mappings, including the upstream mapped light-press bits, are honored. See [release notes](docs/RELEASE-v1.1.0.md).
 
 ## Start locally
 
@@ -16,6 +16,8 @@ npm run dev
 Open the Local URL printed by Vite. Select a `.brep` file or drop it on the upload area. Processing starts immediately. **Load example** opens a clearly named synthetic replay through the same binary parser and worker. It is generated test data, not a recorded match.
 
 On this Windows machine, the supplied production build can also be started by double-clicking `Start-App.cmd` (requires the installed Python). Keep its server window open and visit `http://127.0.0.1:4173`. This avoids reinstalling Node dependencies just to use the build.
+
+For multiple games, choose **Batch report** and select/drop up to 50 files. A unique most-frequent player is detected automatically; ties require a choice. The report divides the player's combined inputs by combined playable time for a weighted overall APM. It includes character/per-game summaries and CSV/JSON exports. [Batch matching and calculation details](docs/BATCH.md).
 
 ```sh
 npm test
