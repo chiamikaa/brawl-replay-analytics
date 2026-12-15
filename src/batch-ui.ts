@@ -3,6 +3,7 @@ import { BATCH_LIMIT, reportFor } from './core/batch.ts';
 import type { BatchReport, BatchSelection } from './core/batch.ts';
 import { batchCSV, batchJSON, batchText } from './core/batch-export.ts';
 import { escapeHTML as esc, downloadFile } from './ui-utils.ts';
+import { trackUsage } from './analytics.ts';
 const num = (v: number | null) => v === null ? '—' : v.toLocaleString(undefined, { maximumFractionDigits: 1 });
 const duration = (s: number) => `${Math.floor(s / 60)}:${Math.floor(s % 60).toString().padStart(2, '0')}`;
 const identityLabel = (basis: string) => basis === 'uid' ? 'User ID' : basis === 'connectCode' ? 'Connect code' : 'Display name';
@@ -10,7 +11,7 @@ export function initializeBatch(root: HTMLElement) {
     root.innerHTML = `<section class="upload-panel" aria-label="Choose batch replays"><div id="batch-dropzone" class="dropzone"><div class="dropzone-copy"><h2>Drop multiple .brep replays</h2><p class="fine">2–${BATCH_LIMIT} files · 64 MiB per file</p></div><div class="file-actions"><label class="primary file-label" for="batch-file">Choose files</label><input id="batch-file" type="file" multiple accept=".brep" class="visually-hidden"></div></div><div class="batch-options"><label><input id="batch-partial" type="checkbox"> Include partial recordings</label><span>Duplicates count once.</span></div><p class="privacy">Processed locally, one file at a time. Replay files are never uploaded.</p><div class="batch-progress-row"><p id="batch-status" role="status" aria-live="polite"></p><button id="batch-cancel" hidden>Cancel</button></div><progress id="batch-progress" max="1" value="0" hidden></progress></section><section id="batch-results" hidden aria-label="Batch player report"></section>`;
     const el = <T extends HTMLElement = HTMLElement>(id: string) => root.querySelector<T>(`#${id}`)!;
     const result = el('batch-results'), input = el<HTMLInputElement>('batch-file'), zone = el('batch-dropzone');
-    let worker: Worker | null = null, generation = 0, lastFiles: File[] = [], selection: BatchSelection | null = null, resizeObserver: ResizeObserver | null = null;
+    let worker: Worker | null = null, generation = 0, lastFiles: File[] = [], selection: BatchSelection | null = null, resizeObserver: ResizeObserver | null = null, reportCounted = false;
     function status(text: string, error = false) { el('batch-status').textContent = text; el('batch-status').className = error ? 'error' : 'status'; }
     function cancel() {
         if (!worker)
@@ -39,6 +40,10 @@ export function initializeBatch(root: HTMLElement) {
             button.onclick = () => showReport(reportFor(s, s.leaders[Number(button.dataset.candidate)].key));
     }
     function showReport(r: BatchReport) {
+        if (!reportCounted) {
+            trackUsage('batch-report-completed');
+            reportCounted = true;
+        }
         resizeObserver?.disconnect();
         const t = r.totals;
         const card = (label: string, value: string, detail = '') => `<article class="batch-stat"><span>${label}</span><strong>${value}</strong>${detail ? `<small>${detail}</small>` : ''}</article>`;
@@ -57,12 +62,13 @@ export function initializeBatch(root: HTMLElement) {
         if (selection!.leaders.length > 1)
             el('batch-change-player').onclick = () => choose(selection!);
         const base = r.player.name.replace(/[^\p{L}\p{N}_-]+/gu, '-').slice(0, 60) || 'player';
-        el('batch-csv').onclick = () => downloadFile(`${base}-batch.csv`, batchCSV(r), 'text/csv;charset=utf-8');
-        el('batch-json').onclick = () => downloadFile(`${base}-batch.json`, batchJSON(r), 'application/json');
+        el('batch-csv').onclick = () => { downloadFile(`${base}-batch.csv`, batchCSV(r), 'text/csv;charset=utf-8'); trackUsage('csv-export'); };
+        el('batch-json').onclick = () => { downloadFile(`${base}-batch.json`, batchJSON(r), 'application/json'); trackUsage('json-export'); };
         el('batch-copy').onclick = async () => {
             try {
                 await navigator.clipboard.writeText(batchText(r));
                 el('batch-export-status').textContent = 'Report copied to clipboard.';
+                trackUsage('summary-copied');
             }
             catch {
                 el('batch-export-status').textContent = 'Clipboard access was denied. Download CSV or JSON instead.';
@@ -81,6 +87,7 @@ export function initializeBatch(root: HTMLElement) {
         const id = ++generation;
         result.hidden = true;
         selection = null;
+        reportCounted = false;
         input.value = '';
         lastFiles = [];
         if (files.length < 2 || files.length > BATCH_LIMIT) {

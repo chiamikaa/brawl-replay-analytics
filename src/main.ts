@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import './style.css';
+import { initializeAnalytics, trackUsage, analyticsEnabled, analyticsOptedOut, setAnalyticsOptOut } from './analytics.ts';
+import type { UsageEvent } from './usage.ts';
 import { initializeBatch } from './batch-ui.ts';
 import { readableSummary, summaryCSV, summaryJSON, timelineCSV } from './core/export.ts';
 import { rollingSeries } from './core/statistics.ts';
@@ -17,7 +19,7 @@ const escape = (s: unknown) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;
 const number = (n: number | null) => n === null ? '—' : n.toLocaleString(undefined, { maximumFractionDigits: 1 });
 const time = (seconds: number) => `${Math.floor(seconds / 60)}:${Math.floor(seconds % 60).toString().padStart(2, '0')}`;
 const colors = ['#72e7b0', '#9bafff', '#f3b86a', '#ee94ce'];
-let current: Analysis | null = null, worker: Worker | null = null, windowSeconds = 30, filename = '', generation = 0;
+let current: Analysis | null = null, worker: Worker | null = null, windowSeconds = 30, filename = '', generation = 0, currentIsExample = false;
 const dialog = el<HTMLDialogElement>('method');
 el('methodButton').onclick = el('creditsButton').onclick = () => dialog.showModal();
 dialog.querySelector<HTMLButtonElement>('.close')!.onclick = () => dialog.close();
@@ -27,7 +29,7 @@ dialog.onclick = e => {
 };
 const fileInput = el<HTMLInputElement>('file'), zone = el('dropzone');
 function status(message: string, error = false) { el('status').textContent = message; el('status').className = error ? 'error' : 'status'; }
-async function load(file: File) {
+async function load(file: File, source: 'replay' | 'example' = 'replay') {
     const id = ++generation;
     worker?.terminate();
     worker = null;
@@ -67,8 +69,11 @@ async function load(file: File) {
                     status(data.message, true);
                 else {
                     current = data.result;
+                    currentIsExample = source === 'example';
                     status(`Analyzed ${file.name} in ${Math.round(data.elapsed)} ms.`);
                     render();
+                    if (!currentIsExample && current!.frames > 0)
+                        trackUsage('single-analysis-completed');
                 }
             }
         };
@@ -103,7 +108,7 @@ el('example').onclick = async () => {
         const response = await fetch(new URL('../example-synthetic.brep', import.meta.url));
         if (!response.ok)
             throw new Error('Example could not be loaded.');
-        await load(new File([await response.blob()], 'SYNTHETIC-example-4p.brep'));
+        await load(new File([await response.blob()], 'SYNTHETIC-example-4p.brep'), 'example');
     }
     catch {
         status('The synthetic example could not be loaded. Choose a local replay instead.', true);
@@ -150,13 +155,14 @@ function render() {
   <section class="panel"><div class="panel-heading"><div><h3>Input breakdown</h3></div><div class="legend categories"><span><i class="digital"></i>Digital buttons</span><span><i class="main-stick"></i>Control stick</span><span><i class="c-stick"></i>C-stick</span></div></div>${a.players.map((p, i) => `<div class="breakdown"><div class="breakdown-name"><strong style="color:${colors[i]}">${escape(p.name)}</strong><span>${number(p.total)} inputs</span></div><div class="stack" aria-label="${escape(p.name)} input category shares">${[[p.digital, 'digital'], [p.main, 'main-stick'], [p.cstick, 'c-stick']].map(([n, c]) => `<span class="${c}" style="width:${p.total ? Number(n) / p.total * 100 : 0}%"></span>`).join('')}</div><div class="breakdown-counts">${[['Digital', p.digital], ['Control stick', p.main], ['C-stick', p.cstick]].map(([label, n]) => `<span>${label} <strong>${number(Number(n))}</strong> <small>${p.total ? (Number(n) / p.total * 100).toFixed(1) : '0.0'}%</small></span>`).join('')}</div><details class="button-details"><summary>Individual digital buttons</summary><div class="button-counts">${Object.entries(p.buttonCounts).map(([k, v]) => `<span>${escape(k)} <strong>${v}</strong></span>`).join('') || 'No new button presses.'}</div></details></div>`).join('')}</section>
   <section class="export-panel"><div><h3>Export</h3></div><div class="export-buttons"><button id="csv">Summary CSV</button><button id="json">Summary JSON</button><button id="timeline">Timeline CSV</button><button id="copy" class="primary">Copy summary</button></div><p id="exportStatus" role="status" aria-live="polite"></p></section><p class="method-foot">${escape(a.methodology.name)} · v${a.methodology.version} · ${a.excludedTailFrames} tail frames excluded</p>`;
     const base = filename.replace(/\.brep$/i, '');
-    el('csv').onclick = () => download(base + '-summary.csv', summaryCSV(a), 'text/csv;charset=utf-8');
-    el('json').onclick = () => download(base + '-summary.json', summaryJSON(a), 'application/json');
-    el('timeline').onclick = () => download(base + '-timeline.csv', timelineCSV(a, windowSeconds), 'text/csv;charset=utf-8');
+    el('csv').onclick = () => { download(base + '-summary.csv', summaryCSV(a), 'text/csv;charset=utf-8'); singleUsage('csv-export'); };
+    el('json').onclick = () => { download(base + '-summary.json', summaryJSON(a), 'application/json'); singleUsage('json-export'); };
+    el('timeline').onclick = () => { download(base + '-timeline.csv', timelineCSV(a, windowSeconds), 'text/csv;charset=utf-8'); singleUsage('timeline-export'); };
     el('copy').onclick = async () => {
         try {
             await navigator.clipboard.writeText(readableSummary(a));
             el('exportStatus').textContent = 'Summary copied to clipboard.';
+            singleUsage('summary-copied');
         }
         catch {
             el('exportStatus').textContent = 'Clipboard access was denied. Download JSON or CSV instead.';
@@ -222,3 +228,24 @@ function setMode(batch: boolean) {
 }
 el('mode-single').onclick = () => setMode(false);
 el('mode-batch').onclick = () => setMode(true);
+function singleUsage(event: UsageEvent) { if (!currentIsExample)
+    trackUsage(event); }
+initializeAnalytics(import.meta.env.VITE_GOATCOUNTER_ENDPOINT ?? '', import.meta.env.PROD);
+const privacyDialog = document.createElement('dialog');
+privacyDialog.id = 'privacy-dialog';
+privacyDialog.innerHTML = `<div class="dialog-top"><h2>Privacy</h2><button id="privacy-close" class="quiet">Close</button></div><p>Replay files, player identities, filenames and exported statistics stay on your device.</p><p>When enabled, GoatCounter receives a page-view count and fixed usage events for completed analyses and exports. It receives basic request information, including IP address and browser headers, to estimate visitors. We do not send URL parameters, referrers or replay data, and do not load third-party tracking scripts.</p><p>Browser Do Not Track and Global Privacy Control settings are respected. No tracking cookies or persistent visitor IDs are created by this app.</p><p id="privacy-status"></p><button id="privacy-toggle"></button><p class="fine">Your opt-out preference is stored only in this browser. Counts can be affected by blockers and bots.</p><p><a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noreferrer">GoatCounter privacy information</a></p>`;
+document.body.appendChild(privacyDialog);
+const privacyButton = document.createElement('button');
+privacyButton.id = 'privacy-button';
+privacyButton.className = 'text-button';
+privacyButton.textContent = 'Privacy';
+document.querySelector('.footer-links')!.appendChild(privacyButton);
+function refreshPrivacy() {
+    el('privacy-status').textContent = analyticsEnabled() ? 'Anonymous usage analytics is enabled for this page.' : 'No usage analytics is being sent from this page. Browser privacy preferences take priority.';
+    el('privacy-toggle').textContent = analyticsOptedOut() ? 'Allow usage analytics in this browser' : 'Opt out in this browser';
+}
+privacyButton.onclick = () => { refreshPrivacy(); privacyDialog.showModal(); };
+el('privacy-close').onclick = () => privacyDialog.close();
+privacyDialog.onclick = e => { if (e.target === privacyDialog)
+    privacyDialog.close(); };
+el('privacy-toggle').onclick = () => { setAnalyticsOptOut(!analyticsOptedOut()); refreshPrivacy(); };

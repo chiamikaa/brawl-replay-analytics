@@ -6,6 +6,10 @@ The v1.0.0 interface removes promotional hero/feature copy. The compact upload p
 
 ## Synthetic unit and parser tests
 
+### Optional visitor analytics
+
+91 tests now pass: the original 83 plus eight tests for visitor-counter data boundaries and failure handling. The analytics tests use a mock transport, and do not establish that a live GoatCounter account is configured. Live collection must be checked after the publisher owns a dashboard and supplies its counting endpoint.
+
 ### Batch reports (v1.1.0)
 
 The suite now has 83 passing tests: the original 55 plus 28 batch/identity/export tests. A browser worker processed 50 unique synthetic games (100 playable minutes, 7,500 inputs) and produced the expected weighted 75 APM; median per-game APM was 90. Other browser checks covered tied-player choice and switching, no recurring player, the 51-file rejection, duplicate/invalid/unmatched exclusions, cancellation, JSON/CSV downloads and clipboard success, mobile layout without page overflow, and returning to single replay analysis. These use synthetic input/change/drop events, not a native OS file chooser.

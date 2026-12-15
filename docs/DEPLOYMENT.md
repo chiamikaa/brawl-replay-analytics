@@ -10,7 +10,7 @@ Source: https://github.com/chiamikaa/brawl-replay-analytics
 Repository Settings → Pages must use **GitHub Actions** as its publishing source. This follows GitHub's custom Pages deployment model:
 https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages
 
-Vite uses `base: './'` so scripts, styles, worker and optional example resolve under the repository subpath. There are no API endpoints, secrets, accounts, database or remote replay processing. Real replay bytes stay in browser memory. The only runtime fetch is the bundled synthetic example from the same site.
+Vite uses `base: './'` so scripts, styles, worker and optional example resolve under the repository subpath. The replay app needs no backend, secrets, visitor accounts, database or remote replay processing. Real replay bytes stay in browser memory. The optional synthetic example is fetched from the same site. If the publisher configures `GOATCOUNTER_ENDPOINT`, fixed anonymous usage counters are also sent to GoatCounter; see [analytics setup and data boundaries](ANALYTICS.md).
 
 ## Release artifacts
 

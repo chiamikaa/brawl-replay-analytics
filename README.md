@@ -66,6 +66,7 @@ Modern browsers need module workers and `DecompressionStream('deflate')`. Chrome
 - [Validation results, compatibility and limitations](docs/VALIDATION.md)
 - [Static hosting and GitHub Pages](docs/DEPLOYMENT.md)
 - [Core integration guide](docs/INTEGRATION.md)
+- [Visitor analytics setup and privacy](docs/ANALYTICS.md)
 - [License and attribution](NOTICE), [GPL-3.0 license](LICENSE)
 
 Source: https://github.com/chiamikaa/brawl-replay-analytics
